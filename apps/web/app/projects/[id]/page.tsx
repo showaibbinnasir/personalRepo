@@ -1,5 +1,6 @@
 import { getPortfolio } from "@/lib/api";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { findProject, projectPath, projectSlugs } from "@/lib/projectSlug";
 import { sanitizeRichText } from "@/lib/richtext";
 import SiteHeader from "@/components/SiteHeader";
 import ShareButtons from "@/components/ShareButtons";
@@ -11,23 +12,25 @@ import type { Metadata } from "next";
 
 export const revalidate = 60;
 
-import { hasRichContent, SITE_URL, uniqueList } from "@/lib/site";
+import { hasRichContent, metaDescription, SITE_URL, uniqueList } from "@/lib/site";
 
 export async function generateStaticParams() {
   const portfolio = await getPortfolio();
   if (!portfolio) return [];
-  return portfolio.projects.filter(p => p.visible !== false).map(p => ({ id: p.id }));
+  const visible = portfolio.projects.filter(p => p.visible !== false);
+  const slugs = projectSlugs(visible);
+  return visible.map(p => ({ id: slugs.get(p.id)! }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const portfolio = await getPortfolio();
-  const project = portfolio?.projects.find(p => p.id === decodeURIComponent(id) && p.visible !== false);
-  if (!project) return { title: "Project not found" };
+  const { project, slug } = findProject(portfolio?.projects || [], id);
+  if (!project) return { title: "Project not found", robots: { index: false } };
 
   const title = project.title;
-  const description = project.summary || `${project.title} — a project by ${portfolio?.profile.name}.`;
-  const url = `${SITE_URL}/projects/${encodeURIComponent(project.id)}`;
+  const description = metaDescription(project.summary || `${project.title} — a project by ${portfolio?.profile.name}.`);
+  const url = `${SITE_URL}/projects/${slug}`;
   // Projects without a cover get a generated, branded preview card.
   const image = project.imageUrl || `${url}/og`;
 
@@ -56,8 +59,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const portfolio = await getPortfolio();
   if (!portfolio) return <main className="offline"><p>Portfolio API is not available.</p></main>;
 
-  const project = portfolio.projects.find((p) => p.id === decodeURIComponent(id) && p.visible !== false);
+  const { project, slug, isCanonical } = findProject(portfolio.projects, id);
   if (!project) notFound();
+  // Old /projects/<id> links redirect to the readable URL.
+  if (!isCanonical) permanentRedirect(`/projects/${slug}`);
 
   const styles = {
     "--accent": portfolio.siteSettings.accent,
@@ -66,9 +71,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     "--muted": portfolio.siteSettings.muted,
   } as CSSProperties;
 
-  const url = `${SITE_URL}/projects/${encodeURIComponent(project.id)}`;
+  const url = `${SITE_URL}/projects/${slug}`;
   const shareText = project.summary || `${project.title}, a project by ${portfolio.profile.name}.`;
-  const storyPath = `/projects/${encodeURIComponent(project.id)}/story`;
+  const storyPath = `/projects/${slug}/story`;
   const html = hasRichContent(project.description) ? sanitizeRichText(project.description) : "";
   const tech = uniqueList(project.tech);
 
@@ -82,9 +87,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: project.title,
-    description: project.summary || undefined,
     image: project.imageUrl || undefined,
-    url: `${SITE_URL}/projects/${encodeURIComponent(project.id)}`,
+    url,
+    description: metaDescription(project.summary, 300) || undefined,
     creator: { "@type": "Person", name: portfolio.profile.name },
     keywords: project.tech?.length ? project.tech.join(", ") : undefined,
     license: license?.url || license?.name,
@@ -167,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <nav className="project-detail-footer" aria-label="More projects">
           <a href="/#work"><small>← Back</small><strong>All projects</strong></a>
           {nextProject && (
-            <a href={`/projects/${encodeURIComponent(nextProject.id)}`} className="next">
+            <a href={projectPath(portfolio.projects.filter(p => p.visible !== false), nextProject)} className="next">
               <small>Next project →</small>
               <strong>{nextProject.title}</strong>
             </a>

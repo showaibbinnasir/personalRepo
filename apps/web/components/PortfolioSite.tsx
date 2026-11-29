@@ -9,6 +9,7 @@ import MobileMenu from "./MobileMenu";
 import LabTabs from "./LabTabs";
 import SkillsExplorer from "./SkillsExplorer";
 import CardArt from "./CardArt";
+import { projectPath } from "@/lib/projectSlug";
 import LicenseBadge from "./LicenseBadge";
 
 const OLD_FOOTER_NOTE = "Designed around clarity, engineering and intelligent systems.";
@@ -251,7 +252,7 @@ export default function PortfolioSite({ data, posts = [] }: { data: Portfolio; p
                       {project.featured && <span className="card-flag">Featured</span>}
                       <h3>
                         {caseStudy ? (
-                          <a className="card-stretch" href={`/projects/${encodeURIComponent(project.id)}`}>{project.title}</a>
+                          <a className="card-stretch" href={projectPath(projects, project)}>{project.title}</a>
                         ) : (
                           project.title
                         )}
@@ -264,7 +265,7 @@ export default function PortfolioSite({ data, posts = [] }: { data: Portfolio; p
                         </ul>
                       )}
                       <div className="card-links">
-                        {caseStudy && <a href={`/projects/${encodeURIComponent(project.id)}`}>Case study <i aria-hidden="true">→</i></a>}
+                        {caseStudy && <a href={projectPath(projects, project)}>Case study <i aria-hidden="true">→</i></a>}
                         {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Live <i aria-hidden="true">↗</i></a>}
                         {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">Code <i aria-hidden="true">↗</i></a>}
                         <LicenseBadge value={project.license} />
@@ -458,7 +459,7 @@ export default function PortfolioSite({ data, posts = [] }: { data: Portfolio; p
         </div>
 
         <h1 data-parallax="0.08">
-          <span><span className="hero-line">{nameParts.slice(0, 1).join(" ")}</span></span>
+          <span><span className="hero-line">{nameParts.slice(0, 1).join(" ")}</span></span>{" "}
           <span><span className="hero-line">{nameParts.slice(1).join(" ")}</span></span>
         </h1>
 

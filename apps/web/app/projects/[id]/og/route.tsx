@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { findProject } from "@/lib/projectSlug";
 import { getPortfolio } from "@/lib/api";
 import { SITE_URL, uniqueList } from "@/lib/site";
 
@@ -8,7 +9,7 @@ export const revalidate = 3600;
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const portfolio = await getPortfolio();
-  const project = portfolio?.projects.find(p => p.id === decodeURIComponent(id) && p.visible !== false);
+  const { project, slug } = findProject(portfolio?.projects || [], id);
   if (!portfolio || !project) return new Response("Not found", { status: 404 });
 
   const accent = portfolio.siteSettings.accent || "#A71919";

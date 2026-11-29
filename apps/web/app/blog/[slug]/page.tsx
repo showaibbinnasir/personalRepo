@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPortfolio, getPost, getPosts } from "@/lib/api";
-import { absoluteUrl, formatDate, SITE_URL } from "@/lib/site";
+import { absoluteUrl, formatDate, SITE_URL, metaDescription } from "@/lib/site";
 import { sanitizeRichText, withHeadingAnchors } from "@/lib/richtext";
 import SiteHeader from "@/components/SiteHeader";
 import ShareButtons from "@/components/ShareButtons";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!detail) return { title: "Post not found", robots: { index: false } };
   const { post } = detail;
   const title = post.seoTitle || post.title;
-  const description = post.seoDescription || post.excerpt || `An article by ${portfolio?.profile.name || "Showaib Bin Nasir"}.`;
+  const description = metaDescription(post.seoDescription || post.excerpt || `An article by ${portfolio?.profile.name || "Showaib Bin Nasir"}.`);
   const url = absoluteUrl(`/blog/${post.slug}`);
   const image = shareImage(post);
   const author = portfolio?.profile.name || "Mohammad Showaib Bin Nasir";
@@ -78,7 +78,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: post.seoTitle || post.title,
-      description: post.seoDescription || post.excerpt || undefined,
+      description: metaDescription(post.seoDescription || post.excerpt, 300) || undefined,
       image: [shareImage(post)],
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,

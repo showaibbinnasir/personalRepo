@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { Portfolio } from "@/lib/types";
 import { SITE_URL } from "@/lib/site";
+import { hasBengali, shapeBlock, type ShapedBlock } from "@/lib/shapedText";
 
 /**
  * Shared 1080×1920 "story card" used for blog posts and projects when shared to
@@ -228,8 +229,22 @@ export async function storyCardResponse(o: StoryCardOptions, portfolio: Portfoli
       break;
     }
   }
-  const titleH = Math.ceil(titleFit.lines * titleSize * 1.06);
-  const descLines = Math.max(0, Math.min(4, Math.floor((slot - titleH - 24) / DESC_LH)));
+  let titleH = Math.ceil(titleFit.lines * titleSize * 1.06);
+
+  // Bangla text is shaped with HarfBuzz and placed as an image (see lib/shapedText).
+  let titleImg: ShapedBlock | null = null;
+  if (hasBengali(o.title)) {
+    for (const size of [70, 60, 52, 46]) {
+      titleImg = await shapeBlock(o.title, { size, maxWidth: TEXT_W, maxLines: 3, weight: 700, color: fg, lineHeight: 1.28 });
+      if (!titleImg.truncated && slot - titleImg.height - (o.description ? 24 + 2 * 47 : 0) >= 0) break;
+    }
+    titleH = titleImg!.height;
+  }
+  const bnDesc = hasBengali(o.description);
+  const descLines = Math.max(0, Math.min(4, Math.floor((slot - titleH - 24) / (bnDesc ? 47 : DESC_LH))));
+  const descImg = bnDesc && descLines > 0
+    ? await shapeBlock(o.description || "", { size: 31, maxWidth: TEXT_W, maxLines: descLines, color: "#c2bab4", lineHeight: 1.5 })
+    : null;
   const descFit = fitLines(o.description || "", 31, 0.52, TEXT_W, Math.max(1, descLines));
   const title = titleFit.text;
   const description = descLines > 0 ? descFit.text : "";
@@ -301,8 +316,14 @@ export async function storyCardResponse(o: StoryCardOptions, portfolio: Portfoli
                     ))}
                   </div>
                 )}
-                <div style={{ display: "flex", flexShrink: 0, maxHeight: titleH, overflow: "hidden", fontSize: titleSize, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2.5 }}>{title}</div>
-                {description && (
+                {titleImg ? (
+                  <img src={titleImg.src} width={titleImg.width} height={titleImg.height} style={{ width: titleImg.width, height: titleImg.height, flexShrink: 0 }} />
+                ) : (
+                  <div style={{ display: "flex", flexShrink: 0, maxHeight: titleH, overflow: "hidden", fontSize: titleSize, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2.5 }}>{title}</div>
+                )}
+                {descImg ? (
+                  <img src={descImg.src} width={descImg.width} height={descImg.height} style={{ width: descImg.width, height: descImg.height, flexShrink: 0, marginTop: 24 }} />
+                ) : description && (
                   <div style={{ display: "flex", flexShrink: 0, maxHeight: descLines * DESC_LH, overflow: "hidden", marginTop: 24, fontSize: 31, lineHeight: 1.42, color: "#c2bab4" }}>{description}</div>
                 )}
 
