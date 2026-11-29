@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getPortfolio, getPost } from "@/lib/api";
 import { formatDate, SITE_URL } from "@/lib/site";
+import { hasBengali, shapeBlock } from "@/lib/shapedText";
 
 export const revalidate = 3600;
 
@@ -17,6 +18,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const muted = portfolio?.siteSettings.muted || "#A9A4A0";
   const title = post.title.length > 110 ? `${post.title.slice(0, 107)}…` : post.title;
   const host = SITE_URL.replace(/^https?:\/\//, "");
+  // Bangla titles are shaped with HarfBuzz so letters join correctly (see lib/shapedText).
+  const bnTitle = hasBengali(post.title)
+    ? await shapeBlock(post.title, { size: post.title.length > 50 ? 60 : 72, maxWidth: 1056, maxLines: 3, weight: 700, color: fg, lineHeight: 1.28 })
+    : null;
 
   return new ImageResponse(
     (
@@ -27,9 +32,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           </div>
           <div style={{ display: "flex" }}>{"// Journal"}</div>
         </div>
-        <div style={{ display: "flex", fontSize: title.length > 60 ? 64 : 84, fontWeight: 900, lineHeight: 1, letterSpacing: -3, textTransform: "uppercase" }}>
-          {title}
-        </div>
+        {bnTitle ? (
+          <img src={bnTitle.src} width={bnTitle.width} height={bnTitle.height} style={{ width: bnTitle.width, height: bnTitle.height }} />
+        ) : (
+          <div style={{ display: "flex", fontSize: title.length > 60 ? 64 : 84, fontWeight: 900, lineHeight: 1, letterSpacing: -3, textTransform: "uppercase" }}>
+            {title}
+          </div>
+        )}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `2px solid ${accent}`, paddingTop: 28, fontSize: 24, color: muted }}>
           <div style={{ display: "flex" }}>{portfolio?.profile.name || "Showaib Bin Nasir"}</div>
           <div style={{ display: "flex" }}>{`${formatDate(post.publishedAt)} · ${post.readingMinutes} min read · ${host}`}</div>

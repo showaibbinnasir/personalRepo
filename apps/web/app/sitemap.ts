@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPortfolio, getPosts } from "@/lib/api";
 import { hasRichContent, SITE_URL } from "@/lib/site";
+import { projectSlugs } from "@/lib/projectSlug";
 
 export const revalidate = 300;
 
@@ -13,10 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return !latest || d > latest ? d : latest;
   }, undefined);
 
-  const projectEntries: MetadataRoute.Sitemap = (portfolio?.projects || [])
-    .filter(p => p.visible !== false && hasRichContent(p.description))
+  const visibleProjects = (portfolio?.projects || []).filter(p => p.visible !== false);
+  const slugs = projectSlugs(visibleProjects);
+  const projectEntries: MetadataRoute.Sitemap = visibleProjects
+    .filter(p => hasRichContent(p.description))
     .map(p => ({
-      url: `${SITE_URL}/projects/${encodeURIComponent(p.id)}`,
+      url: `${SITE_URL}/projects/${slugs.get(p.id)}`,
       lastModified: portfolioUpdated,
       changeFrequency: "monthly",
       priority: 0.7

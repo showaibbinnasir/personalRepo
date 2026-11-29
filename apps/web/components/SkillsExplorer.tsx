@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { projectPath } from "@/lib/projectSlug";
 import type { Project, SkillGroup } from "@/lib/types";
 import { hasRichContent } from "@/lib/site";
 
@@ -236,7 +237,7 @@ export default function SkillsExplorer({ groups, projects }: { groups: SkillGrou
                       {activeNode.projects.map(p => (
                         <li key={p.id}>
                           {hasRichContent(p.description) ? (
-                            <a href={`/projects/${encodeURIComponent(p.id)}`}>{p.title} <i aria-hidden="true">→</i></a>
+                            <a href={projectPath(projects, p)}>{p.title} <i aria-hidden="true">→</i></a>
                           ) : (
                             <span>{p.title}</span>
                           )}

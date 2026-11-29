@@ -26,3 +26,15 @@ export function uniqueList(items: string[] = []) {
   const seen = new Set<string>();
   return items.map(i => i.trim()).filter(i => i && !seen.has(i.toLowerCase()) && seen.add(i.toLowerCase()));
 }
+
+/**
+ * Search-snippet length description: plain text, at most `max` characters,
+ * cut at a word boundary with "…". Search engines show about 155–160.
+ */
+export function metaDescription(text?: string | null, max = 155) {
+  const plain = (text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (plain.length <= max) return plain;
+  const cut = plain.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
+}
