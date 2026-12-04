@@ -29,6 +29,15 @@ const educationSchema = new mongoose.Schema({
   description: String
 }, itemOptions);
 
+// People who worked on a project with me (shown on the project page and story cards).
+const coAuthorSchema = new mongoose.Schema({
+  name: { type: String, trim: true },
+  designation: { type: String, trim: true },
+  workplace: { type: String, trim: true },
+  url: { type: String, trim: true },
+  imageUrl: String
+}, { _id: false });
+
 const projectSchema = new mongoose.Schema({
   ...common,
   title: String,
@@ -40,6 +49,7 @@ const projectSchema = new mongoose.Schema({
   liveUrl: String,
   githubUrl: String,
   license: String,
+  coAuthors: { type: [coAuthorSchema], default: [] },
   featured: Boolean
 }, itemOptions);
 

@@ -23,6 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       metaLeft: (project.category || "Project").toUpperCase(),
       metaRight: tech.length ? `${tech.length} ${tech.length === 1 ? "TECHNOLOGY" : "TECHNOLOGIES"}` : "",
       cta: "See it at",
+      coAuthors: (project.coAuthors || []).filter(p => p?.name?.trim()).map(p => ({ name: p.name, imageUrl: p.imageUrl })),
       path: ""
     },
     portfolio

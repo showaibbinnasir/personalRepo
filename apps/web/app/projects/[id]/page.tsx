@@ -6,6 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import ShareButtons from "@/components/ShareButtons";
 import StoryShare from "@/components/StoryShare";
 import LicenseBadge from "@/components/LicenseBadge";
+import CoAuthors, { cleanCoAuthors, joinNames } from "@/components/CoAuthors";
 import { getLicense } from "@/lib/licenses";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -83,6 +84,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const nextProject = ordered.length > 1 ? ordered[(position + 1) % ordered.length] : null;
 
   const license = getLicense(project.license);
+  const coAuthors = cleanCoAuthors(project.coAuthors);
   const projectLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -91,6 +93,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     url,
     description: metaDescription(project.summary, 300) || undefined,
     creator: { "@type": "Person", name: portfolio.profile.name },
+    ...(coAuthors.length
+      ? { contributor: coAuthors.map(p => ({ "@type": "Person", name: p.name, ...(p.designation ? { jobTitle: p.designation } : {}), ...(p.workplace ? { worksFor: { "@type": "Organization", name: p.workplace } } : {}), ...(p.url ? { url: p.url } : {}) })) }
+      : {}),
     keywords: project.tech?.length ? project.tech.join(", ") : undefined,
     license: license?.url || license?.name,
     ...(project.liveUrl ? { sameAs: [project.liveUrl] } : {})
@@ -113,6 +118,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
 
         <h1>{project.title}</h1>
+        {coAuthors.length > 0 && (
+          <p className="project-byline">
+            By <strong>{portfolio.profile.name}</strong> with {joinNames(coAuthors.map(p => p.name))}
+          </p>
+        )}
         {project.summary && <p className="project-detail-summary">{project.summary}</p>}
 
         <div className="post-share-row project-share-row">
@@ -159,6 +169,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             )}
           </section>
         )}
+
+        <CoAuthors people={coAuthors} />
 
         {project.imageUrl && <img className="project-detail-cover" data-reveal="zoom" src={project.imageUrl} alt={project.title} />}
 

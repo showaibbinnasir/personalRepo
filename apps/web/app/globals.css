@@ -5396,3 +5396,141 @@ html.robot-cursor-on [contenteditable="true"] * {
         padding: 18px 16px
     }
 }
+
+/* ---------- Co-authors (project page) ---------- */
+
+.project-byline {
+    margin: -6px 0 22px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: .06em;
+    color: var(--muted)
+}
+
+.project-byline strong {
+    color: var(--fg);
+    font-weight: 500
+}
+
+.project-team {
+    margin: -24px 0 56px;
+    padding: 24px 26px;
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    background: rgba(12, 9, 9, .62)
+}
+
+.project-team .project-specs-head > span:first-child {
+    color: var(--accent-text)
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.team-card > a,
+.team-card > div {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    background: rgba(244, 241, 236, .025);
+    color: var(--fg);
+    transition: border-color .3s ease, background-color .3s ease, transform .4s var(--ease-out, ease)
+}
+
+.team-card > a:hover {
+    border-color: var(--card-line-strong);
+    background: rgba(244, 241, 236, .05);
+    transform: translateY(-2px)
+}
+
+.team-avatar {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 45%, #2a1414), #0c0909 75%);
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--fg)
+}
+
+.team-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.team-text {
+    display: grid;
+    gap: 3px;
+    min-width: 0
+}
+
+.team-text strong {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.25
+}
+
+.team-role {
+    font-size: 13.5px;
+    color: #d2cbc6;
+    line-height: 1.35
+}
+
+.team-work {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4
+}
+
+.team-work svg {
+    flex-shrink: 0;
+    color: var(--accent-text)
+}
+
+.team-link {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-style: normal;
+    font-size: 13px;
+    color: var(--muted);
+    transition: color .3s ease, transform .3s ease
+}
+
+.team-card > a:hover .team-link {
+    color: var(--fg);
+    transform: translate(2px, -2px)
+}
+
+@media (max-width: 760px) {
+    .project-team {
+        margin-top: -30px;
+        padding: 18px 16px
+    }
+}
