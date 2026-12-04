@@ -24,6 +24,7 @@ export type StoryCardOptions = {
   metaRight?: string;
   cta: string; // e.g. "Read it at"
   path: string; // shown after the site host, e.g. "/blog"
+  coAuthors?: { name: string; imageUrl?: string }[]; // shown after the author's name
 };
 
 const W = 1080;
@@ -179,6 +180,7 @@ function firstLabel(value?: string, max = 26) {
 export async function storyCardResponse(o: StoryCardOptions, portfolio: Portfolio | null) {
   const accent = portfolio?.siteSettings.accent || "#A71919";
   const bg = "#07060b";
+  const people = (o.coAuthors || []).filter(p => p.name?.trim());
   const fg = portfolio?.siteSettings.foreground || "#F4F1EC";
   const muted = portfolio?.siteSettings.muted || "#A9A4A0";
   const name = portfolio?.profile.name || "Mohammad Showaib Bin Nasir";
@@ -191,10 +193,19 @@ export async function storyCardResponse(o: StoryCardOptions, portfolio: Portfoli
     loadImage(o.coverUrl, 540, 960),
     loadImage(portfolio?.profile.portraitUrl, 160, 160)
   ]);
+  const shownPeople = people.slice(0, 3);
+  const peoplePhotos = await Promise.all(shownPeople.map(p => loadImage(p.imageUrl, 96, 96)));
+  const others = people.length - shownPeople.length;
+  const withText = people.length
+    ? `with ${shownPeople.map(p => p.name.trim()).join(", ").replace(/, ([^,]*)$/, others ? ", $1" : " & $1")}${others ? ` & ${others} more` : ""}`
+    : "";
+  const withImg = withText && hasBengali(withText) ? await shapeBlock(withText, { size: 22, maxWidth: 700, maxLines: 1, color: fg, lineHeight: 1.4 }) : null;
+
 
   // ---- Fixed layout: every story has the same structure and proportions. ----
   // Card: photo slot (fixed) + text slot (fixed). Text adapts to its slot, never the other way round.
-  const CARD_H = 1150;
+  // Co-authors add a row to the footer, so the card gives up a little height.
+  const CARD_H = people.length ? 1092 : 1150;
   const MEDIA_H = 500;
   const PAD_X = 56;
   const TEXT_W = 888 - PAD_X * 2;
@@ -352,6 +363,26 @@ export async function storyCardResponse(o: StoryCardOptions, portfolio: Portfoli
               </div>
             </div>
           </div>
+          {people.length > 0 && (
+            <div style={{ display: "flex", flexShrink: 0, alignItems: "center", marginTop: 18, gap: 16 }}>
+              <div style={{ display: "flex", flexShrink: 0, paddingLeft: 14 }}>
+                {shownPeople.map((p, i) => {
+                  const photo = peoplePhotos[i];
+                  const ini = p.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase()).join("");
+                  return photo ? (
+                    <img key={i} src={photo} width={48} height={48} style={{ width: 48, height: 48, marginLeft: i ? -14 : 0, borderRadius: 999, objectFit: "cover", border: `2.5px solid ${bg}` }} />
+                  ) : (
+                    <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, marginLeft: i ? -14 : 0, borderRadius: 999, border: `2.5px solid ${bg}`, background: "#2a1616", color: fg, fontFamily: "Mono", fontSize: 17 }}>{ini}</div>
+                  );
+                })}
+              </div>
+              {withImg ? (
+                <img src={withImg.src} width={withImg.width} height={withImg.height} style={{ width: withImg.width, height: withImg.height }} />
+              ) : (
+                <div style={{ display: "flex", fontSize: 23, color: fg, whiteSpace: "nowrap", overflow: "hidden" }}>{clip(withText, 52)}</div>
+              )}
+            </div>
+          )}
           <div style={{ display: "flex", flexShrink: 0, marginTop: 24, alignItems: "center", gap: 14, whiteSpace: "nowrap", fontFamily: "Mono", fontSize: 23, letterSpacing: 1, color: fg }}>
             <span style={{ color: accent }}>•</span>
             {`${o.cta} ${clip(`${host}${o.path}`, 40)}`}

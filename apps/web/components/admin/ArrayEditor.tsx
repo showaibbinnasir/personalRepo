@@ -5,8 +5,9 @@ import Icon from "./icons";
 import ImageUploader from "./ImageUploader";
 import RichTextEditor from "./RichTextEditor";
 import TagInput from "./TagInput";
+import PeopleEditor from "./PeopleEditor";
 
-export type FieldType = "text" | "url" | "textarea" | "checkbox" | "lines" | "csv" | "image" | "richtext" | "select";
+export type FieldType = "text" | "url" | "textarea" | "checkbox" | "lines" | "csv" | "image" | "richtext" | "select" | "people";
 
 export type Field = { key: string; label: string; type?: FieldType; full?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[] };
 
@@ -112,6 +113,14 @@ export default function ArrayEditor({ title, items, onChange, fields, blank, lab
         return wrap(<TagInput value={Array.isArray(value) ? value : []} onChange={v => update(index, field.key, v)} placeholder={field.placeholder} />);
       case "image":
         return wrap(<ImageUploader value={value} onChange={url => update(index, field.key, url)} />);
+      case "people":
+        return (
+          <div className="cms-field is-full" key={field.key}>
+            <label>{field.label}</label>
+            {field.hint && <small className="cms-hint">{field.hint}</small>}
+            <PeopleEditor idPrefix={id} value={Array.isArray(value) ? value : []} onChange={v => update(index, field.key, v)} />
+          </div>
+        );
       case "richtext":
         return wrap(<RichTextEditor value={value || ""} onChange={html => update(index, field.key, html)} />);
       default:
