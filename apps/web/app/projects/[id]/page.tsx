@@ -7,6 +7,7 @@ import ShareButtons from "@/components/ShareButtons";
 import StoryShare from "@/components/StoryShare";
 import LicenseBadge from "@/components/LicenseBadge";
 import CoAuthors, { cleanCoAuthors, joinNames } from "@/components/CoAuthors";
+import ProjectDocuments from "@/components/ProjectDocuments";
 import { getLicense } from "@/lib/licenses";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -171,6 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         )}
 
         <CoAuthors people={coAuthors} />
+        <ProjectDocuments docs={project.documents || []} />
 
         {project.imageUrl && <img className="project-detail-cover" data-reveal="zoom" src={project.imageUrl} alt={project.title} />}
 

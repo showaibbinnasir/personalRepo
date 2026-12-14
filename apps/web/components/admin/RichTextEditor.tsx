@@ -7,6 +7,7 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { Placeholder } from "@tiptap/extensions";
+import { TableKit } from "@tiptap/extension-table";
 import { uploadImage } from "./cmsApi";
 
 function normalizeContent(value?: string) {
@@ -33,6 +34,7 @@ export default function RichTextEditor({ value, onChange, minHeight = 360, place
       Image.configure({ allowBase64: false, HTMLAttributes: { class: "project-article-image" } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TextStyleKit,
+      TableKit.configure({ table: { resizable: false, HTMLAttributes: { class: "rte-table" } } }),
       Placeholder.configure({ placeholder })
     ],
     content: normalizeContent(value),
@@ -118,6 +120,8 @@ export default function RichTextEditor({ value, onChange, minHeight = 360, place
     blockquote: e.isActive("blockquote"),
     codeBlock: e.isActive("codeBlock"),
     image: e.isActive("image"),
+    table: e.isActive("table"),
+    headerRow: e.isActive("tableHeader"),
     left: e.isActive({ textAlign: "left" }),
     center: e.isActive({ textAlign: "center" }),
     right: e.isActive({ textAlign: "right" }),
@@ -202,11 +206,44 @@ export default function RichTextEditor({ value, onChange, minHeight = 360, place
           <input ref={imageInput} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => e.target.files?.[0] && uploadRef.current(e.target.files[0])} />
         </div>
 
+        <div className="cms-rte-group">
+          <button
+            type="button"
+            title="Insert table (3 × 3 with a header row)"
+            className={`${b(state.table)} cms-rte-btn--icon`}
+            onClick={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+            disabled={state.table}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15M15 4.5v15" />
+            </svg>
+            Table
+          </button>
+        </div>
+
         <div className="cms-rte-group cms-rte-group--end">
           <button type="button" title="Undo (⌘Z)" className="cms-rte-btn" disabled={!state.canUndo} onClick={() => c().undo().run()}>↶</button>
           <button type="button" title="Redo (⇧⌘Z)" className="cms-rte-btn" disabled={!state.canRedo} onClick={() => c().redo().run()}>↷</button>
         </div>
       </div>
+
+      {state.table && (
+        <div className="cms-rte-tablebar" role="toolbar" aria-label="Table">
+          <span>Table</span>
+          <button type="button" onClick={() => c().addRowBefore().run()}>+ Row above</button>
+          <button type="button" onClick={() => c().addRowAfter().run()}>+ Row below</button>
+          <button type="button" onClick={() => c().addColumnBefore().run()}>+ Column left</button>
+          <button type="button" onClick={() => c().addColumnAfter().run()}>+ Column right</button>
+          <i aria-hidden="true" />
+          <button type="button" onClick={() => c().deleteRow().run()}>− Row</button>
+          <button type="button" onClick={() => c().deleteColumn().run()}>− Column</button>
+          <i aria-hidden="true" />
+          <button type="button" className={e.can().mergeCells() ? "" : "is-dim"} disabled={!e.can().mergeCells()} onClick={() => c().mergeCells().run()} title="Select cells by dragging, then merge">Merge</button>
+          <button type="button" className={e.can().splitCell() ? "" : "is-dim"} disabled={!e.can().splitCell()} onClick={() => c().splitCell().run()}>Split</button>
+          <button type="button" onClick={() => c().toggleHeaderRow().run()}>Header row</button>
+          <button type="button" className="danger" onClick={() => c().deleteTable().run()}>Delete table</button>
+        </div>
+      )}
 
       <EditorContent editor={editor} />
 
