@@ -13,6 +13,13 @@ export const headingSlug = (text: string) =>
 const stripTags = (html: string) =>
   html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").trim();
 
+const cellSpan = (a: Record<string, string>) => {
+  const out: Record<string, string> = {};
+  if (a.colspan && a.colspan !== "1") out.colspan = a.colspan;
+  if (a.rowspan && a.rowspan !== "1") out.rowspan = a.rowspan;
+  return out;
+};
+
 /** Sanitises CMS rich text so it is safe to render with dangerouslySetInnerHTML. */
 export function sanitizeRichText(value?: string) {
   if (!value?.trim()) return "";
@@ -21,13 +28,15 @@ export function sanitizeRichText(value?: string) {
   return sanitizeHtml(source, {
     allowedTags: [
       "p", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "mark",
-      "blockquote", "br", "hr", "a", "img", "span", "code", "pre", "figure", "figcaption"
+      "blockquote", "br", "hr", "a", "img", "span", "code", "pre", "figure", "figcaption",
+      "table", "thead", "tbody", "tr", "th", "td"
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
       img: ["src", "alt", "title", "class", "loading"],
       p: ["style"], h2: ["style"], h3: ["style"], h4: ["style"], span: ["style"],
-      pre: ["class"], code: ["class"]
+      pre: ["class"], code: ["class"],
+      th: ["colspan", "rowspan"], td: ["colspan", "rowspan"]
     },
     allowedSchemes: ["http", "https", "mailto"],
     allowedStyles: {
@@ -41,8 +50,12 @@ export function sanitizeRichText(value?: string) {
         const external = /^https?:\/\//i.test(attribs.href || "");
         return { tagName, attribs: external ? { ...attribs, target: "_blank", rel: "noopener noreferrer" } : attribs };
       },
-      img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy" } })
-    }
+      img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy" } }),
+      // Drop the editor's "1" defaults so tables stay clean.
+      td: (tagName, attribs) => ({ tagName, attribs: cellSpan(attribs) }),
+      th: (tagName, attribs) => ({ tagName, attribs: cellSpan(attribs) })
+    },
+    exclusiveFilter: frame => frame.tag === "colgroup" || frame.tag === "col"
   });
 }
 

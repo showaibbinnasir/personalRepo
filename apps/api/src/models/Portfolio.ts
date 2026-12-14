@@ -38,6 +38,13 @@ const coAuthorSchema = new mongoose.Schema({
   imageUrl: String
 }, { _id: false });
 
+// Links to project documents (reports, papers, slides…), shown on the project page.
+const documentSchema = new mongoose.Schema({
+  title: { type: String, trim: true },
+  url: { type: String, trim: true },
+  note: { type: String, trim: true }
+}, { _id: false });
+
 const projectSchema = new mongoose.Schema({
   ...common,
   title: String,
@@ -50,6 +57,7 @@ const projectSchema = new mongoose.Schema({
   githubUrl: String,
   license: String,
   coAuthors: { type: [coAuthorSchema], default: [] },
+  documents: { type: [documentSchema], default: [] },
   featured: Boolean
 }, itemOptions);
 

@@ -5534,3 +5534,179 @@ html.robot-cursor-on [contenteditable="true"] * {
         padding: 18px 16px
     }
 }
+
+/* ---------- Tables in case studies and blog posts ---------- */
+
+.project-article table {
+    width: 100%;
+    margin: 2em 0;
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: rgba(12, 9, 9, .55);
+    font-size: .88em;
+    line-height: 1.5;
+    -webkit-overflow-scrolling: touch
+}
+
+.project-article th,
+.project-article td {
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--card-line);
+    border-right: 1px solid var(--card-line);
+    min-width: 120px
+}
+
+.project-article tr > :last-child {
+    border-right: 0
+}
+
+.project-article tr:last-child > td,
+.project-article tr:last-child > th {
+    border-bottom: 0
+}
+
+.project-article th {
+    font-family: var(--mono);
+    font-size: .82em;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    background: rgba(244, 241, 236, .04)
+}
+
+.project-article tbody tr:hover > td {
+    background: rgba(244, 241, 236, .025)
+}
+
+.project-article th p,
+.project-article td p {
+    margin: 0
+}
+
+.project-article td p + p {
+    margin-top: .5em
+}
+
+/* Phones: wide tables scroll sideways instead of squashing or widening the page. */
+@media (max-width: 760px) {
+    .project-article table {
+        display: block;
+        width: max-content;
+        min-width: 100%;
+        max-width: 100%;
+        overflow-x: auto
+    }
+}
+
+/* ---------- Project documents ---------- */
+
+/* When both panels show, keep normal spacing between them. */
+.project-team + .project-docs {
+    margin-top: -32px
+}
+
+.docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.doc-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 14px 40px 14px 14px;
+    border: 1px solid var(--card-line);
+    border-radius: 6px;
+    background: rgba(244, 241, 236, .025);
+    color: var(--fg);
+    transition: border-color .3s ease, background-color .3s ease, transform .4s var(--ease-out, ease)
+}
+
+.doc-card:hover {
+    border-color: var(--card-line-strong);
+    background: rgba(244, 241, 236, .05);
+    transform: translateY(-2px)
+}
+
+.doc-card:hover .team-link {
+    color: var(--fg);
+    transform: translate(2px, -2px)
+}
+
+.doc-icon {
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 56px;
+    border: 1px solid var(--card-line-strong);
+    border-radius: 6px;
+    background: rgba(8, 6, 10, .6);
+    color: var(--accent-text)
+}
+
+.doc-icon b {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: .08em
+}
+
+.doc-card--pdf .doc-icon svg {
+    transform: translateY(-5px)
+}
+
+.doc-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0
+}
+
+.doc-text strong {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere
+}
+
+.doc-note {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #d2cbc6
+}
+
+.doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted)
+}
+
+.doc-meta em {
+    font-style: normal;
+    color: var(--accent-text)
+}

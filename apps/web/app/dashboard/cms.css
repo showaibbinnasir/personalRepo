@@ -2674,3 +2674,139 @@ button.cms-empty:hover {
         grid-template-columns: minmax(0, 1fr)
     }
 }
+
+/* ---------- Tables in the rich text editor ---------- */
+.cms-rte-content table {
+    width: 100%;
+    margin: 1.2em 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow: hidden
+}
+
+.cms-rte-content th,
+.cms-rte-content td {
+    position: relative;
+    min-width: 60px;
+    padding: 8px 10px;
+    border: 1px solid var(--c-border-strong);
+    vertical-align: top;
+    text-align: left
+}
+
+.cms-rte-content th {
+    background: var(--c-sunken);
+    font-weight: 600
+}
+
+.cms-rte-content th p,
+.cms-rte-content td p {
+    margin: 0
+}
+
+/* Cells selected for merging */
+.cms-rte-content .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(167, 25, 25, .1);
+    pointer-events: none
+}
+
+.cms-rte-tablebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--c-border);
+    background: var(--c-accent-soft)
+}
+
+.cms-rte-tablebar span {
+    margin-right: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--c-accent)
+}
+
+.cms-rte-tablebar i {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--c-border-strong)
+}
+
+.cms-rte-tablebar button {
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer
+}
+
+.cms-rte-tablebar button:hover:not(:disabled) {
+    border-color: var(--c-border-strong)
+}
+
+.cms-rte-tablebar button.is-dim,
+.cms-rte-tablebar button:disabled {
+    opacity: .45;
+    cursor: default
+}
+
+.cms-rte-tablebar button.danger {
+    margin-left: auto;
+    color: var(--c-accent)
+}
+
+.cms-rte-btn svg {
+    vertical-align: -3px;
+    margin-right: 4px
+}
+
+/* ---------- Documents editor ---------- */
+.cms-doc-kind {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--c-accent-soft);
+    color: var(--c-accent);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    vertical-align: 1px
+}
+
+.cms-doc-open {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    color: var(--c-text-3)
+}
+
+.cms-doc-open:hover {
+    background: var(--c-sunken);
+    color: var(--c-text)
+}
+
+.cms-rte-btn.cms-rte-btn--icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    white-space: nowrap
+}
+
+.cms-rte-btn.cms-rte-btn--icon svg {
+    margin: 0
+}
